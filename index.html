@@ -5,20 +5,20 @@
 <title>Jealous Camera</title>
 </head>
 
-<body style="font-family: Arial; text-align:center; background:#111; color:white;">
+<body style="font-family:Arial; text-align:center; background:black; color:white;">
 
-<h2>📸 Jealous Camera Prototype</h2>
+<h2>📸 Jealous Camera</h2>
 
 <video id="camera" autoplay width="420" style="border-radius:12px;"></video>
 
 <br><br>
 
-<button onclick="takePhoto()" style="padding:12px 20px; font-size:16px;">Capture</button>
-<button onclick="savePhoto()" style="padding:12px 20px; font-size:16px;">Save</button>
+<button onclick="takePhoto()" style="padding:12px;">Capture</button>
+<button onclick="savePhoto()" style="padding:12px;">Save</button>
 
 <br><br>
 
-<canvas id="photo" style="border-radius:12px;"></canvas>
+<canvas id="photo"></canvas>
 
 <script>
 
@@ -26,25 +26,34 @@ let video = document.getElementById("camera");
 let canvas = document.getElementById("photo");
 let ctx = canvas.getContext("2d");
 
-// open camera
+let photoCount = 0;
+
 navigator.mediaDevices.getUserMedia({ video: true })
 .then(stream => {
     video.srcObject = stream;
 });
 
-// capture photo
 function takePhoto(){
+
+    photoCount++;
 
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
 
     ctx.drawImage(video,0,0);
 
-    blurFace(); // creepy effect
+    if(photoCount == 1){
+        blurFace();
+    }
+    else if(photoCount == 2){
+        stretchFace();
+    }
+    else if(photoCount == 3){
+        showMessage();
+    }
 
 }
 
-// blur center face illusion
 function blurFace(){
 
     let x = canvas.width * 0.25;
@@ -57,11 +66,39 @@ function blurFace(){
     ctx.filter = "none";
 }
 
-// save image
+function stretchFace(){
+
+    let x = canvas.width * 0.25;
+    let y = canvas.height * 0.15;
+    let w = canvas.width * 0.5;
+    let h = canvas.height * 0.6;
+
+    let face = ctx.getImageData(x,y,w,h);
+
+    ctx.clearRect(x,y,w,h);
+
+    // draw stretched vertically
+    ctx.putImageData(face, x, y - 20);
+
+    ctx.drawImage(canvas,
+        x, y, w, h,
+        x, y, w, h * 1.2
+    );
+
+}
+
+function showMessage(){
+
+    setTimeout(() => {
+        alert("✨ New AI beauty filters detected. Enhancing your face automatically.");
+    }, 400);
+
+}
+
 function savePhoto(){
 
     let link = document.createElement("a");
-    link.download = "jealous_photo.png";
+    link.download = "jealous.png";
     link.href = canvas.toDataURL();
     link.click();
 
