@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Jealous Camera</title>
+</head>
+
+<body style="font-family: Arial; text-align:center; background:#111; color:white;">
+
+<h2>📸 Jealous Camera Prototype</h2>
+
+<video id="camera" autoplay width="420" style="border-radius:12px;"></video>
+
+<br><br>
+
+<button onclick="takePhoto()" style="padding:12px 20px; font-size:16px;">Capture</button>
+<button onclick="savePhoto()" style="padding:12px 20px; font-size:16px;">Save</button>
+
+<br><br>
+
+<canvas id="photo" style="border-radius:12px;"></canvas>
+
+<script>
+
+let video = document.getElementById("camera");
+let canvas = document.getElementById("photo");
+let ctx = canvas.getContext("2d");
+
+// open camera
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => {
+    video.srcObject = stream;
+});
+
+// capture photo
+function takePhoto(){
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    ctx.drawImage(video,0,0);
+
+    blurFace(); // creepy effect
+
+}
+
+// blur center face illusion
+function blurFace(){
+
+    let x = canvas.width * 0.25;
+    let y = canvas.height * 0.15;
+    let w = canvas.width * 0.5;
+    let h = canvas.height * 0.6;
+
+    ctx.filter = "blur(10px)";
+    ctx.drawImage(canvas, x, y, w, h, x, y, w, h);
+    ctx.filter = "none";
+}
+
+// save image
+function savePhoto(){
+
+    let link = document.createElement("a");
+    link.download = "jealous_photo.png";
+    link.href = canvas.toDataURL();
+    link.click();
+
+}
+
+</script>
+
+</body>
+</html>
